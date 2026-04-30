@@ -1,0 +1,30 @@
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import rsa, padding
+
+
+print("Generating secure RSA keys...")
+private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+public_key = private_key.public_key()
+
+#INPUT
+user_input = input("\nEnter the secret message you want to encrypt: ")
+message = user_input.encode() # Convert text to bytes for the library
+
+#ENCRYPTION 
+ciphertext = public_key.encrypt(
+    message,
+    padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
+)
+
+print("\n--- ENCRYPTION LAYER ---")
+print(f"Original Text: {user_input}")
+print(f"Encrypted (Ciphertext): {ciphertext.hex()[:60]}...")
+
+#DECRYPTION )
+plaintext = private_key.decrypt(
+    ciphertext,
+    padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None)
+)
+
+print("\n--- DECRYPTION LAYER ---")
+print(f"Decrypted Result: {plaintext.decode()}")
